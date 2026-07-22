@@ -5,11 +5,19 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/AiQL-io/aiql-python">Python</a>
+  &nbsp;·&nbsp;
+  <b>TypeScript</b>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/AiQL-io/aiql-react">React</a>
+</p>
+
 # AiQL TypeScript SDK
 
-The [AiQL TypeScript SDK](https://docs.aiql.io) (`@aiql.io/sdk`) is a typed client for the AiQL API. Use it from Node.js or the browser to manage workspaces, ingest documents, run queries, and call convert/split/shape/extract tools.
+The [AiQL TypeScript SDK](https://docs.aiql.io/sdks/typescript) (`@aiql.io/sdk`) is a typed client for the AiQL API. Use it from Node.js or the browser to manage workspaces, ingest documents, run queries, and call convert/split/shape/extract tools.
 
-To learn more, check out the [Documentation](https://docs.aiql.io).
+To learn more, check out the [Documentation](https://docs.aiql.io/sdks/typescript).
 
 ## Installation
 
