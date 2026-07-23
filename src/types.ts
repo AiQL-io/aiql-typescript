@@ -113,21 +113,20 @@ export interface QuerySource {
 export interface Source {
   id: string;
   filename: string | null;
-  url: string;
+  url: string | null;
   title: string | null;
   summary: string | null;
   pages_count: number;
   chunks_count: number;
-  created_at: string | null;
-}
-
-export interface SourceDetail extends Source {
   classes_count: number;
   object_properties_count: number;
   data_properties_count: number;
   nodes_count: number;
   relationships_count: number;
+  created_at: string | null;
 }
+
+export type SourceDetail = Source;
 
 export interface ChunkPage {
   id: string;
