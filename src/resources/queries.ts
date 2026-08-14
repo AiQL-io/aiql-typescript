@@ -27,7 +27,17 @@ export class QueriesResource {
       method: "POST",
       path: "/queries",
       workspaceId,
-      body: { content: params.content },
+      body: {
+        content: params.content,
+        ...(params.parent_id ? { parent_id: params.parent_id } : {}),
+        ...(params.mode ? { mode: params.mode } : {}),
+        ...(params.visualize != null ? { visualize: params.visualize } : {}),
+        ...(params.interactive != null
+          ? { interactive: params.interactive }
+          : {}),
+        ...(params.context ? { context: params.context } : {}),
+        ...(params.tool_results ? { tool_results: params.tool_results } : {}),
+      },
     });
   }
 

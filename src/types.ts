@@ -98,6 +98,20 @@ export interface Query {
 
 export interface QueryCreateParams extends WorkspaceScoped {
   content: string;
+  parent_id?: string;
+  mode?: "ask" | "reason" | "build";
+  visualize?: boolean;
+  interactive?: boolean;
+  context?: {
+    canvasId?: string;
+    deckId?: string;
+    writtenDocumentId?: string;
+    appId?: string;
+    dashboardId?: string;
+    documentId?: string;
+    contextNodes?: Record<string, unknown>[];
+  };
+  tool_results?: Record<string, unknown>;
 }
 
 export interface QuerySource {
