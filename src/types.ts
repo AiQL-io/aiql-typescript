@@ -231,12 +231,19 @@ export interface UserRef {
   id: string;
   name: string | null;
   email: string | null;
+  image: string | null;
 }
 
 export interface SourceRef {
   id: string;
   title: string | null;
   filename: string | null;
+  size: number | null;
+  total_pages: number | null;
+  folder_name: string | null;
+  summary: string | null;
+  connector_type: string | null;
+  connector_name: string | null;
 }
 
 export interface ChangeResponse {
@@ -283,6 +290,9 @@ export interface RequestResponse {
   changes_requested_at: string | null;
   approved_at: string | null;
   rejected_at: string | null;
+  approval_count: number;
+  required_approvals: number;
+  comment_count: number;
 }
 
 export interface RequestDetail extends RequestResponse {
@@ -304,7 +314,7 @@ export interface RequestUpdateParams {
   assigneeIds?: string[] | null;
 }
 
-export type RequestTransitionEvent = "submit" | "reopen";
+export type RequestTransitionEvent = "submit" | "close" | "reopen";
 
 export interface RequestTransitionParams {
   event: RequestTransitionEvent;
