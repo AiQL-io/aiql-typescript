@@ -3,6 +3,7 @@ import type { Page } from "../core/pagination";
 import type {
   Ingestion,
   IngestionCreateParams,
+  IngestionDeleteParams,
   IngestionFile,
   ListParams,
   WorkspaceScoped,
@@ -82,12 +83,13 @@ export class IngestionsResource {
     });
   }
 
-  delete(id: string, params: WorkspaceScoped = {}): Promise<void> {
+  delete(id: string, params: IngestionDeleteParams = {}): Promise<void> {
     const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
     return this.http.request({
       method: "DELETE",
       path: `/ingestions/${encodeURIComponent(id)}`,
       workspaceId,
+      query: params.force ? { force: true } : undefined,
     });
   }
 

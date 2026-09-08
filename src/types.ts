@@ -12,6 +12,10 @@ export interface WorkspaceScoped {
   workspaceId?: string;
 }
 
+export interface IngestionDeleteParams extends WorkspaceScoped {
+  force?: boolean;
+}
+
 export interface ListParams extends WorkspaceScoped {
   limit?: number;
   cursor?: string | null;

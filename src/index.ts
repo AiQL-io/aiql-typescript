@@ -29,6 +29,7 @@ export type {
   HealthStatus,
   Ingestion,
   IngestionCreateParams,
+  IngestionDeleteParams,
   IngestionFile,
   ListParams,
   ProcessingState,

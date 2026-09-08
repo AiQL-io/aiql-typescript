@@ -8,6 +8,7 @@ import type {
   SourceElement,
   SourceGraph,
   SourcePage,
+  Workspace,
   WorkspaceScoped,
 } from "../types";
 
@@ -74,6 +75,42 @@ export class SourcesResource {
     return this.http.request({
       method: "GET",
       path: `/sources/${encodeURIComponent(id)}/chunks/${encodeURIComponent(chunkId)}/elements`,
+      workspaceId,
+    });
+  }
+
+  workspaces(id: string, params: WorkspaceScoped = {}): Promise<Workspace[]> {
+    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+    return this.http.request({
+      method: "GET",
+      path: `/sources/${encodeURIComponent(id)}/workspaces`,
+      workspaceId,
+    });
+  }
+
+  addToWorkspace(
+    id: string,
+    targetWorkspaceId: string,
+    params: WorkspaceScoped = {},
+  ): Promise<Workspace> {
+    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+    return this.http.request({
+      method: "POST",
+      path: `/sources/${encodeURIComponent(id)}/workspaces`,
+      workspaceId,
+      body: { workspace_id: targetWorkspaceId },
+    });
+  }
+
+  removeFromWorkspace(
+    id: string,
+    targetWorkspaceId: string,
+    params: WorkspaceScoped = {},
+  ): Promise<void> {
+    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+    return this.http.request({
+      method: "DELETE",
+      path: `/sources/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(targetWorkspaceId)}`,
       workspaceId,
     });
   }
