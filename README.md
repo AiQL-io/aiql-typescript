@@ -42,12 +42,12 @@ Defaults:
 | Option | Default | Env override |
 |--------|---------|--------------|
 | `apiKey` | required | `AIQL_API_KEY` |
-| `baseUrl` | `https://aiql-gateway.vercel.app/v2` | `AIQL_BASE_URL` |
+| `baseUrl` | `https://api.aiql.io/v2` | `AIQL_BASE_URL` |
 | `workspace` | optional | `AIQL_WORKSPACE` |
 | `version` | `2026-12-13` | — |
 | `maxRetries` | `3` | — |
 
-`workspace` is sent as the `AiQL-Workspace` header (overridable per request). Do not assume `api.aiql.io` — the SDK defaults to the v2 gateway URL above.
+`workspace` is sent as the `AiQL-Workspace` header (overridable per request). The SDK defaults to the production API URL above.
 
 ## AiQL-Version
 

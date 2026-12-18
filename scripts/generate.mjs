@@ -8,8 +8,8 @@
  *   - src/generated/openapi.ts
  *   - src/generated/coverage.ts
  *
- * To refresh the pin from the live gateway:
- *   curl -sS https://aiql-gateway.vercel.app/v2/openapi.json -o openapi/openapi.json
+ * To refresh the pin from the live API:
+ *   curl -sS https://api.aiql.io/v2/openapi.json -o openapi/openapi.json
  *   npm run generate
  */
 import { execFileSync } from "node:child_process";
