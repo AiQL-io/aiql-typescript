@@ -1,56 +1,60 @@
-import type { HttpClient } from "../core/http";
-import type { Page } from "../core/pagination";
-import type {
-  ListParams,
-  Workspace,
-  WorkspaceCreateParams,
-  WorkspaceUpdateParams,
-} from "../types";
+import type { HttpClient } from "../core/http.js";
+import type { ListParams, QueryParams, RequestOptions } from "../types.js";
+
+function asQuery(params?: Record<string, unknown> | null): QueryParams | undefined {
+  if (!params) return undefined;
+  const out: QueryParams = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    out[key] = value as QueryParams[string];
+  }
+  return out;
+}
 
 export class WorkspacesResource {
   constructor(private readonly http: HttpClient) {}
 
-  list(params: ListParams = {}): Promise<Page<Workspace>> {
+  list(query?: ListParams & Record<string, unknown>, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "GET",
-      path: "/workspaces",
-      query: { limit: params.limit, cursor: params.cursor },
+      path: `/workspaces`,
+      query: asQuery(query),
+      ...options,
     });
   }
 
-  create(params: WorkspaceCreateParams): Promise<Workspace> {
+  create(body?: unknown, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "POST",
-      path: "/workspaces",
-      body: {
-        name: params.name,
-        description: params.description,
-      },
+      path: `/workspaces`,
+      body,
+      ...options,
     });
   }
 
-  get(id: string): Promise<Workspace> {
+  get(ws: string, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "GET",
-      path: `/workspaces/${encodeURIComponent(id)}`,
+      path: `/workspaces/${encodeURIComponent(ws)}`,
+      ...options,
     });
   }
 
-  update(id: string, params: WorkspaceUpdateParams): Promise<Workspace> {
+  update(ws: string, body?: unknown, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "PATCH",
-      path: `/workspaces/${encodeURIComponent(id)}`,
-      body: {
-        name: params.name,
-        description: params.description,
-      },
+      path: `/workspaces/${encodeURIComponent(ws)}`,
+      body,
+      ...options,
     });
   }
 
-  delete(id: string): Promise<void> {
+  delete(ws: string, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "DELETE",
-      path: `/workspaces/${encodeURIComponent(id)}`,
+      path: `/workspaces/${encodeURIComponent(ws)}`,
+      ...options,
     });
   }
+
 }

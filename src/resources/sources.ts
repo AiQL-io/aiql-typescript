@@ -1,117 +1,85 @@
-import type { HttpClient } from "../core/http";
-import type { Page } from "../core/pagination";
-import type {
-  ListParams,
-  Source,
-  SourceChunk,
-  SourceDetail,
-  SourceElement,
-  SourceGraph,
-  SourcePage,
-  Workspace,
-  WorkspaceScoped,
-} from "../types";
+import type { HttpClient } from "../core/http.js";
+import type { ListParams, QueryParams, RequestOptions } from "../types.js";
+
+function asQuery(params?: Record<string, unknown> | null): QueryParams | undefined {
+  if (!params) return undefined;
+  const out: QueryParams = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    out[key] = value as QueryParams[string];
+  }
+  return out;
+}
 
 export class SourcesResource {
   constructor(private readonly http: HttpClient) {}
 
-  list(params: ListParams = {}): Promise<Page<Source>> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+  list(query?: ListParams & Record<string, unknown>, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "GET",
-      path: "/sources",
-      workspaceId,
-      query: { limit: params.limit, cursor: params.cursor },
+      path: `/sources`,
+      query: asQuery(query),
+      ...options,
     });
   }
 
-  get(id: string, params: WorkspaceScoped = {}): Promise<SourceDetail> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+  create(body?: unknown, options?: RequestOptions): Promise<unknown> {
+    return this.http.request({
+      method: "POST",
+      path: `/sources`,
+      body,
+      ...options,
+    });
+  }
+
+  get(id: string, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "GET",
       path: `/sources/${encodeURIComponent(id)}`,
-      workspaceId,
+      ...options,
     });
   }
 
-  chunks(
-    id: string,
-    params: ListParams = {},
-  ): Promise<Page<SourceChunk>> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+  update(id: string, body?: unknown, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
-      method: "GET",
-      path: `/sources/${encodeURIComponent(id)}/chunks`,
-      workspaceId,
-      query: { limit: params.limit, cursor: params.cursor },
+      method: "PATCH",
+      path: `/sources/${encodeURIComponent(id)}`,
+      body,
+      ...options,
     });
   }
 
-  pages(id: string, params: ListParams = {}): Promise<Page<SourcePage>> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
-    return this.http.request({
-      method: "GET",
-      path: `/sources/${encodeURIComponent(id)}/pages`,
-      workspaceId,
-      query: { limit: params.limit, cursor: params.cursor },
-    });
-  }
-
-  graph(id: string, params: WorkspaceScoped = {}): Promise<SourceGraph> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
-    return this.http.request({
-      method: "GET",
-      path: `/sources/${encodeURIComponent(id)}/graph`,
-      workspaceId,
-    });
-  }
-
-  chunkElements(
-    id: string,
-    chunkId: string,
-    params: WorkspaceScoped = {},
-  ): Promise<SourceElement[]> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
-    return this.http.request({
-      method: "GET",
-      path: `/sources/${encodeURIComponent(id)}/chunks/${encodeURIComponent(chunkId)}/elements`,
-      workspaceId,
-    });
-  }
-
-  workspaces(id: string, params: WorkspaceScoped = {}): Promise<Workspace[]> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
-    return this.http.request({
-      method: "GET",
-      path: `/sources/${encodeURIComponent(id)}/workspaces`,
-      workspaceId,
-    });
-  }
-
-  addToWorkspace(
-    id: string,
-    targetWorkspaceId: string,
-    params: WorkspaceScoped = {},
-  ): Promise<Workspace> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
-    return this.http.request({
-      method: "POST",
-      path: `/sources/${encodeURIComponent(id)}/workspaces`,
-      workspaceId,
-      body: { workspace_id: targetWorkspaceId },
-    });
-  }
-
-  removeFromWorkspace(
-    id: string,
-    targetWorkspaceId: string,
-    params: WorkspaceScoped = {},
-  ): Promise<void> {
-    const workspaceId = this.http.requireWorkspaceId(params.workspaceId);
+  delete(id: string, options?: RequestOptions): Promise<unknown> {
     return this.http.request({
       method: "DELETE",
-      path: `/sources/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(targetWorkspaceId)}`,
-      workspaceId,
+      path: `/sources/${encodeURIComponent(id)}`,
+      ...options,
     });
   }
+
+  read(id: string, body?: unknown, options?: RequestOptions): Promise<unknown> {
+    return this.http.request({
+      method: "POST",
+      path: `/sources/${encodeURIComponent(id)}/read`,
+      body,
+      ...options,
+    });
+  }
+
+  uploadUrl(id: string, options?: RequestOptions): Promise<unknown> {
+    return this.http.request({
+      method: "POST",
+      path: `/sources/${encodeURIComponent(id)}/upload_url`,
+      ...options,
+    });
+  }
+
+  getRead(id: string, options?: RequestOptions): Promise<unknown> {
+    return this.http.request({
+      method: "GET",
+      path: `/reads/${encodeURIComponent(id)}`,
+      ...options,
+    });
+  }
+
 }

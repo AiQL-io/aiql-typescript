@@ -15,91 +15,226 @@
 
 # AiQL TypeScript SDK
 
-The [AiQL TypeScript SDK](https://docs.aiql.io/sdks/typescript) (`@aiql.io/sdk`) is a typed client for the AiQL API. Use it from Node.js or the browser to manage workspaces, ingest documents, run queries, and call convert/split/shape/extract tools.
-
-To learn more, check out the [Documentation](https://docs.aiql.io/sdks/typescript).
+The [AiQL TypeScript SDK](https://docs.aiql.io/sdks/typescript) (`@aiql.io/sdk`) is a typed client for **AiQL API v2**. Use it from Node.js 18+ to manage workspaces, sources, knowledge, artifacts, automations, webhooks, and more.
 
 ## Installation
-
-You will need Node.js 18+ and npm (or another package manager) installed on your local development machine.
 
 ```shell
 npm install @aiql.io/sdk
 ```
 
-## Quickstart
+## Quickstart (API v2)
 
 ```ts
 import { AiQL } from "@aiql.io/sdk";
 
 const client = new AiQL({
   apiKey: process.env.AIQL_API_KEY,
-  workspaceId: process.env.AIQL_WORKSPACE_ID,
+  workspace: process.env.AIQL_WORKSPACE,
 });
 
-const workspaces = await client.workspaces.list();
-
-const ingestion = await client.ingestions.create({
-  workspaceId: "ws_3a1b",
-  url: "https://example.com/report.pdf",
-  metadata: { customerId: "abc" },
-});
-
-const query = await client.queries.create({
-  workspaceId: "ws_3a1b",
-  content: "count events grouped by day",
-});
+const me = await client.account.me();
+const slices = await client.slices.list();
 ```
 
-`apiKey` defaults to `process.env.AIQL_API_KEY`. `baseUrl` defaults to `https://api.aiql.io`. Pass `workspaceId` on the client or per call; workspace-scoped routes send it as the `AiQL-Workspace` header.
+Defaults:
+
+| Option | Default | Env override |
+|--------|---------|--------------|
+| `apiKey` | required | `AIQL_API_KEY` |
+| `baseUrl` | `https://aiql-gateway.vercel.app/v2` | `AIQL_BASE_URL` |
+| `workspace` | optional | `AIQL_WORKSPACE` |
+| `version` | `2026-12-13` | — |
+| `maxRetries` | `3` | — |
+
+`workspace` is sent as the `AiQL-Workspace` header (overridable per request). Do not assume `api.aiql.io` — the SDK defaults to the v2 gateway URL above.
+
+## AiQL-Version
+
+Every request sends `AiQL-Version` (default `2026-12-13`). Override it on the client or per request. Response metadata is available on `client.lastResponse`:
+
+```ts
+const client = new AiQL({
+  apiKey: process.env.AIQL_API_KEY,
+  version: "2026-12-13",
+});
+
+await client.account.me({ version: "2026-12-13" });
+
+console.log(client.lastResponse?.aiqlVersion);
+console.log(client.lastResponse?.aiqlLatestVersion);
+console.log(client.lastResponse?.requestId);
+console.log(client.lastResponse?.rateLimit);
+console.log(client.lastResponse?.rateLimitPolicy);
+```
+
+## Retries
+
+The client retries `429`, `409` (when `Retry-After` is present), transient `5xx`, and network errors:
+
+- Configurable `maxRetries` (default `3`), wait capped at `30_000` ms.
+- On `429` with `Retry-After` (seconds or HTTP-date): wait `min(retryAfterMs, 30_000)`.
+- On `429` without `Retry-After`: exponential backoff with jitter (capped at 30s).
+- `5xx` / network retries apply to safe methods, or any request that has an `Idempotency-Key`.
+
+POSTs automatically receive an `Idempotency-Key` (`crypto.randomUUID()`). Pass `idempotencyKey` to override, or `idempotencyKey: null` to opt out.
+
+## Webhook verification
+
+```ts
+import {
+  verifyWebhookSignature,
+  constructWebhookEvent,
+  webhooks,
+} from "@aiql.io/sdk";
+
+const event = constructWebhookEvent(
+  requestBody,           // raw body string/Buffer
+  requestHeaders["aiql-signature"],
+  endpointSecret,
+);
+
+// or
+verifyWebhookSignature({
+  payload: requestBody,
+  header: requestHeaders["aiql-signature"],
+  secret: endpointSecret,
+  toleranceSeconds: 300,
+});
+
+// also available as webhooks.verifyWebhookSignature / webhooks.constructWebhookEvent
+```
+
+Header format: `AiQL-Signature: t=<unix>,v1=<hex>[,v1=<hex>...]`. During secret rotation (`roll_secret`), multiple `v1` values may be present — verification passes if **any** matches HMAC-SHA256 of `${t}.${rawBody}` (timing-safe).
+
+## Examples
+
+### Service accounts
+
+```ts
+const accounts = await client.serviceAccounts.list();
+const account = await client.serviceAccounts.create({
+  name: "crm-sync",
+  role: "editor",
+});
+await client.serviceAccounts.delete(account.id);
+```
+
+### Slices
+
+```ts
+const slice = await client.slices.create({
+  name: "support",
+  description: "Support team view",
+});
+await client.slices.update(slice.id, { revision: slice.revision, name: "support-eu" });
+```
+
+### Skills
+
+```ts
+const skill = await client.skills.create({
+  name: "triage",
+  instructions: "Classify the ticket and propose a reply.",
+});
+
+await client.skills.import(skillMarkdown, { contentType: "text/markdown" });
+```
+
+### Automations
+
+```ts
+const automation = await client.automations.create({
+  name: "nightly-digest",
+  instructions: "Summarize new sources from the last day.",
+});
+
+const run = await client.automations.runs.create(automation.id, {
+  input: "Focus on support tickets.",
+});
+await client.automations.runs.answer(automation.id, run.id, { answers: [] });
+```
+
+### Webhook endpoints
+
+```ts
+const endpoint = await client.webhooks.create({
+  url: "https://example.com/aiql/hooks",
+  events: ["*"],
+});
+await client.webhooks.rollSecret(endpoint.id);
+await client.webhooks.test(endpoint.id);
+```
 
 ## Resources
 
-| Resource | Methods |
-|----------|---------|
-| `workspaces` | `list`, `create`, `get`, `update`, `delete` |
-| `ingestions` | `list`, `create`, `get`, `delete`, `cancel`, `retry` |
-| `queries` | `list`, `create`, `get`, `delete`, `sources` |
-| `sources` | `list`, `get`, `chunks`, `pages`, `graph`, `chunkElements` |
-| `canvases` | `list`, `create`, `get`, `update`, `delete` |
-| `dashboards` | `list`, `create`, `get`, `update`, `delete` |
-| `requests` | `list`, `mine`, `create`, `get`, `update`, `transition`, `delete` |
-| `requests.changes` | `create`, `delete` |
-| `requests.reviews` | `list`, `create`, `update`, `submit` |
-| `requests.reviews.comments` | `create` |
-| `tools` | `convert`, `split`, `shape`, `extract` |
-| `health` | `check` |
-
-List methods return `{ data, next_cursor, has_more }` and accept `{ limit?, cursor? }`.
-
-## File uploads
-
-`ingestions.create` accepts either a `url` or a `file` (`Blob`, `File`, `Uint8Array`, or `ArrayBuffer`):
-
-```ts
-const uploaded = await client.ingestions.create({
-  workspaceId: "ws_3a1b",
-  file: await fs.openAsBlob("report.pdf"),
-  metadata: { customerId: "abc" },
-});
-```
-
-Node readable streams (for example `fs.createReadStream`) are not passed through directly. Buffer the file first, or use `fs.openAsBlob` on Node 20+.
+| Client property | Coverage |
+|-----------------|----------|
+| `account` | `/me` |
+| `apiKeys` | `/api_keys` |
+| `workspaces` | `/workspaces` |
+| `members` | `/members` |
+| `serviceAccounts` | `/service_accounts` |
+| `sources` | `/sources`, `/reads` |
+| `documents` | `/documents` |
+| `knowledge` | `/knowledge/*` |
+| `tools` | `/tools/*` |
+| `openai` | `/chat/completions`, `/responses`, `/models`, `/audio/transcriptions` |
+| `sessions` | `/sessions` |
+| `artifacts` | boards, decks, sheets, analyses, pages, embed tokens |
+| `operations` | `/operations` |
+| `events` | `/events`, `/events/stream` |
+| `webhooks` | `/webhook_endpoints` (+ deliveries, replay, roll_secret, test) |
+| `connections` / `connectors` | `/connections`, `/connectors` |
+| `sculpt` | sculpt runs, ontology, checks, proposals |
+| `releases` | `/releases` |
+| `issues` | `/issues` |
+| `slices` | `/slices` |
+| `skills` | `/skills` |
+| `automations` | `/automations` (+ runs) |
+| `usage` | `/usage` |
 
 ## Errors
 
-Failed responses throw `AiqlError` with `status` and `detail` from the API body.
-
 ```ts
-import { AiQL, AiqlError } from "@aiql.io/sdk";
+import {
+  AiQL,
+  AiQLError,
+  AuthenticationError,
+  RateLimitError,
+  ValidationError,
+} from "@aiql.io/sdk";
 
 try {
-  await client.workspaces.get("missing");
+  await client.slices.get("missing");
 } catch (error) {
-  if (error instanceof AiqlError) {
-    console.error(error.status, error.detail);
+  if (error instanceof RateLimitError) {
+    console.error(error.retryAfter, error.code);
+  } else if (error instanceof AiQLError) {
+    console.error(error.status, error.code, error.requestId);
   }
 }
+```
+
+Typed classes: `AiQLError`, `AuthenticationError` (401), `PermissionError` (403), `NotFoundError` (404), `ValidationError` (400/422), `ConflictError` (409), `RateLimitError` (429), `ServerError` (5xx), `WebhookSignatureError`.
+
+## OpenAPI generation
+
+The pinned OpenAPI 3.1 document lives at `openapi/openapi.json`. Regenerate types with:
+
+```shell
+npm run generate
+```
+
+This writes `src/generated/openapi.ts` via `openapi-typescript`.
+
+## Development
+
+```shell
+npm ci
+npm run typecheck
+npm test
+npm run build
 ```
 
 ## Authors
