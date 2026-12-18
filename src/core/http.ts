@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { errorFromResponse, parseRetryAfterSeconds } from "../errors.js";
 import type {
   FetchLike,
@@ -165,7 +166,7 @@ export class HttpClient {
     } else if (typeof input.idempotencyKey === "string") {
       idempotencyKey = input.idempotencyKey;
     } else if (method === "POST") {
-      idempotencyKey = crypto.randomUUID();
+      idempotencyKey = randomUUID();
     }
 
     let attempt = 0;
