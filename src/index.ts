@@ -1,75 +1,42 @@
-export { AiQL } from "./client";
-export { AiqlError } from "./core/errors";
-export type { Page, PaginationParams } from "./core/pagination";
-export type { FetchLike } from "./core/http";
+export { AiQL, extractResponseMetadata } from "./client.js";
+export type { RequestOptions, ResponseMetadata } from "./client.js";
+
 export type {
   AiQLOptions,
-  BoundingBox,
-  Canvas,
-  CanvasCreateParams,
-  CanvasUpdateParams,
-  ChangeCreateParams,
-  ChangeResponse,
-  ChangeType,
-  ChunkPage,
-  CommentCreateParams,
-  CommentResponse,
-  ConvertParams,
-  Dashboard,
-  DashboardCreateParams,
-  DashboardUpdateParams,
-  ExtractNode,
-  ExtractParams,
-  ExtractRelation,
-  ExtractResponse,
-  GraphNode,
-  GraphRelationship,
-  HealthCheck,
-  HealthResponse,
-  HealthStatus,
-  Ingestion,
-  IngestionCreateParams,
-  IngestionDeleteParams,
-  IngestionFile,
+  FetchLike,
   ListParams,
-  ProcessingState,
-  Query,
-  QueryCreateParams,
-  QuerySource,
-  QueryStep,
-  QueryTextStep,
-  QueryToolStep,
-  RequestCreateParams,
-  RequestDetail,
-  RequestInvolvement,
-  RequestMineParams,
-  RequestResponse,
-  RequestTransitionEvent,
-  RequestTransitionParams,
-  RequestUpdateParams,
-  ReviewCreateParams,
-  ReviewResponse,
-  ReviewSubmitEvent,
-  ReviewSubmitParams,
-  ReviewUpdateParams,
-  Schema,
-  SchemaClass,
-  SchemaProperty,
-  SchemaRelationship,
-  ShapeParams,
-  Source,
-  SourceChunk,
-  SourceDetail,
-  SourceElement,
-  SourceGraph,
-  SourcePage,
-  SourceRef,
-  SplitParams,
-  StageProgress,
-  StageTimestamps,
-  UserRef,
-  Workspace,
-  WorkspaceCreateParams,
-  WorkspaceScoped,
-  WorkspaceUpdateParams,
-} from "./types";
+  QueryParams,
+} from "./types.js";
+
+export {
+  AiQLError,
+  AuthenticationError,
+  PermissionError,
+  NotFoundError,
+  ValidationError,
+  ConflictError,
+  RateLimitError,
+  ServerError,
+  WebhookSignatureError,
+} from "./errors.js";
+export type { AiQLErrorBody } from "./errors.js";
+
+export {
+  verifyWebhookSignature,
+  constructWebhookEvent,
+} from "./webhooks.js";
+export type {
+  VerifyWebhookSignatureOptions,
+  WebhookEvent,
+} from "./webhooks.js";
+
+export * as webhooks from "./webhooks.js";
+
+export type { paths, components, operations } from "./generated/openapi.js";
+export { SDK_COVERED_OPERATIONS } from "./generated/sdk-coverage.js";
+export { OPENAPI_OPERATIONS } from "./generated/coverage.js";
+
+export {
+  DEFAULT_BASE_URL,
+  DEFAULT_VERSION,
+} from "./core/http.js";

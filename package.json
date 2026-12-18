@@ -1,7 +1,7 @@
 {
   "name": "@aiql.io/sdk",
-  "version": "0.1.0",
-  "description": "TypeScript SDK for the AiQL API",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for the AiQL API v2",
   "license": "MIT",
   "author": {
     "name": "AiQL",
@@ -43,15 +43,19 @@
   ],
   "sideEffects": false,
   "scripts": {
+    "generate": "node scripts/generate.mjs",
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm run build"
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
+    "openapi-typescript": "^7.6.1",
     "tsup": "^8.3.5",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
   },
   "engines": {
     "node": ">=18"
