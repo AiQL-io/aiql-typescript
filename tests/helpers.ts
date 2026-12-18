@@ -41,7 +41,7 @@ export function createClient(
 ): AiQL {
   return new AiQL({
     apiKey: "aiql_sk_test",
-    baseUrl: "https://aiql-gateway.vercel.app/v2",
+    baseUrl: "https://api.aiql.io/v2",
     fetch,
     maxRetries: 3,
     ...options,

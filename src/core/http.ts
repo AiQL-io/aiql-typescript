@@ -7,7 +7,7 @@ import type {
   ResponseMetadata,
 } from "../types.js";
 
-const DEFAULT_BASE_URL = "https://aiql-gateway.vercel.app/v2";
+const DEFAULT_BASE_URL = "https://api.aiql.io/v2";
 const DEFAULT_VERSION = "2026-12-13";
 const MAX_RETRY_WAIT_MS = 30_000;
 
